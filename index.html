@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fotoğraftan müşteri kaydı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kuyumcu tezgâhında hızlı ve dikkatli bir kayıt aracı
+   IDEA: müşteri kartı defteri; fotoğraf girer, kart dolar, deftere işlenir
+   PICTURE: üstte fotoğraf tablası (küçük resimler), altında kart formu ve defter listesi
+   COLOUR and TYPE: koyu yeşil #00463c, açık limon #e6f5c8, uyarı için mercan #ff6f59; Inter Tight + Inter
+   LAYOUT: ilk ekranda yükleme ve okuma düğmesi; altında form, en altta liste */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1311);--ink:light-dark(#13201c,#e4ece8);--mut:light-dark(#5a6a65,#93a39d);--line:light-dark(#dde6e2,#23302c);--soft:light-dark(#f3f7f5,#121b18);--chip:light-dark(#e9f2ec,#17231f);--hero:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00634f,#9fd8b9);--ok:light-dark(#12925f,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:22px}
+.hero{background:var(--hero);color:#fff}
+.hero p{margin:10px 0 0;max-width:60ch;color:#d5e8df}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.tray{background:rgba(230,245,200,.07);border:2px dashed var(--lime);border-radius:14px;padding:18px}
+.tray.over{background:rgba(230,245,200,.16)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:14px}
+.thumbs:empty{display:none}
+.th{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#0a3a32}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+.tray .empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px 0 14px}
+.tray .empty b{font:700 21px/1.2 "Inter Tight",sans-serif;color:var(--lime)}
+.tray .empty span{font-size:14px;color:#cfe3d8}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:600 15px Inter,sans-serif;padding:0 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--hero);border-color:var(--hero);color:#fff}
+.hero .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.hero .btn.go{background:var(--lime);color:var(--hero);border-color:var(--lime)}
+.btn.danger{color:var(--coral);border-color:var(--coral)}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.status{margin-top:12px;font-size:15px;min-height:1.5em;color:var(--lime)}
+.status.err{color:#ffc2b8}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+.sec{margin-bottom:40px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.bar .sp{flex:1}
+.mut{color:var(--mut);font-size:14px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 14px}
+legend{font-weight:600;font-size:14px;color:var(--mut);padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:500;color:var(--mut)}
+label.f .lb{display:flex;gap:6px;align-items:center}
+input.t,textarea.t{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px;text-transform:uppercase;width:100%}
+textarea.t{min-height:70px;resize:vertical}
+input.t.filled{background:var(--soft)}
+.ok{font-size:11px;font-weight:600;color:var(--ok);border:1px solid var(--ok);border-radius:6px;padding:0 5px}
+.bad{font-size:11px;font-weight:600;color:var(--coral);border:1px solid var(--coral);border-radius:6px;padding:0 5px}
+.warns{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.warns li{border-left:3px solid var(--coral);background:light-dark(#fff3f0,#2a1714);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.msg{font-size:14px;min-height:1.5em;color:var(--acc);margin-top:8px}
+.msg.err{color:var(--coral)}
+.search{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:min(320px,100%)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--soft);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr.r{cursor:pointer}
+tbody tr.r:hover td{background:var(--soft)}
+tbody tr.open td{background:var(--chip)}
+tr.det td{white-space:normal;background:var(--soft);padding:14px 16px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin:0 0 12px}
+dt{font-size:12px;color:var(--mut)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.none{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:400px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+<style>
+.gate{position:fixed;inset:0;z-index:100;background:var(--hero);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(400px,100%);background:var(--bg);color:var(--ink);border-radius:16px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card h1{font-size:28px;margin-bottom:6px}
+.card p{margin:0 0 18px;color:var(--mut);font-size:14px}
+.card label.f{margin-bottom:12px}
+.card .btn{width:100%;justify-content:center;margin-top:6px}
+.card .msg{margin-top:12px}
+input.p{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px;width:100%}
+.topbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:18px}
+.hero .topbar .btn{min-height:38px;font-size:14px}
+.settings{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:28px;background:var(--soft)}
+.settings h2{font-size:18px;margin-bottom:10px}
+.settings .grid{margin-bottom:12px}
+select.p{appearance:auto}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="card" id="login" autocomplete="on">
+    <h1>Müşteri kaydı</h1>
+    <p>Devam etmek için giriş yapın.</p>
+    <label class="f">Kullanıcı adı<input class="p" id="u" name="username" autocomplete="username" required></label>
+    <label class="f">Şifre<input class="p" id="pw" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit" id="go">Giriş yap</button>
+    <div class="msg err" id="lmsg" role="alert"></div>
+    <button class="btn danger" type="button" id="wipe" hidden>Kayıtlı verileri sil ve baştan başla</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="band hero">
+  <div class="wrap">
+    <div class="topbar"><button type="button" class="btn" id="setBtn">Ayarlar</button><button type="button" class="btn" id="out">Çıkış</button></div>
+    <div class="top">
+      <div>
+        <h1>Fotoğraftan müşteri kaydı</h1>
+        <p>Pasaportun, kimliğin ya da müşterinin yazdığı notun fotoğrafını ekleyin. Claude fotoğraflardaki bilgileri okur, siz kontrol edip listeye kaydedersiniz. Bütün bilgiler büyük harfle yazılır.</p>
+        <p style="font-size:14px">Aynı müşteriye ait birden çok fotoğrafı birlikte ekleyin, bilgiler tek kayıtta birleşir.</p>
+      </div>
+      <div>
+        <div class="tray" id="tray">
+          <div class="thumbs" id="thumbs"></div>
+          <div class="empty" id="trayEmpty"><b>Fotoğrafları buraya bırakın</b><span>ya da aşağıdan çekin veya seçin</span></div>
+          <div class="row">
+            <label class="btn">Fotoğraf çek<input class="file" id="cam" type="file" accept="image/*" capture="environment"></label>
+            <label class="btn">Galeriden seç<input class="file" id="pick" type="file" accept="image/*" multiple></label>
+            <span style="flex:1"></span>
+            <button type="button" class="btn go" id="read" disabled>Bilgileri oku</button>
+            <button type="button" class="btn" id="stop" hidden>Durdur</button>
+          </div>
+        </div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="settings" id="settings" hidden>
+      <h2>Ayarlar</h2>
+      <div class="grid">
+        <label class="f">Claude API anahtarı<input class="p" id="key" type="password" placeholder="sk-ant-..." autocomplete="off"></label>
+        <label class="f">Model<select class="p" id="model">
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (önerilen)</option>
+          <option value="claude-opus-5-5">Claude Opus 5.5 (en dikkatli, daha pahalı)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 (en ucuz, daha az dikkatli)</option>
+        </select></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn pri" id="saveSet">Ayarları kaydet</button>
+        <button type="button" class="btn" id="backup">Yedek indir</button>
+        <label class="btn">Yedekten yükle<input class="file" id="restore" type="file" accept=".json,application/json"></label>
+      </div>
+      <div class="msg" id="smsg" role="status"></div>
+      <p class="note">API anahtarını console.anthropic.com adresinden alırsınız. Anahtar ve müşteri listesi yalnızca bu cihazda, giriş şifrenizle şifrelenmiş olarak saklanır. Yedek dosyası da şifrelidir, açmak için aynı şifre gerekir.</p>
+    </section>
+
+    <section class="sec" id="formSec">
+      <div class="bar">
+        <h2 id="formTitle">Okunan bilgiler</h2>
+        <span class="mut" id="editing"></span>
+        <span class="sp"></span>
+        <button type="button" class="btn" id="clear">Formu temizle</button>
+      </div>
+      <ul class="warns" id="warns"></ul>
+      <form id="form" autocomplete="off"></form>
+      <div class="row">
+        <button type="button" class="btn pri" id="save">Listeye kaydet</button>
+        <button type="button" class="btn" id="cancelEdit" hidden>Düzenlemeyi bırak</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </section>
+
+    <section class="sec">
+      <div class="bar">
+        <h2>Müşteri listesi</h2>
+        <span class="mut" id="count"></span>
+        <span class="sp"></span>
+        <input class="search" id="q" type="search" placeholder="Ad, pasaport no, telefon ara">
+      </div>
+      <div id="list"><div class="none">Henüz kayıt yok.</div></div>
+      <p class="note">Liste yalnızca bu cihazdaki tarayıcıda, şifreli olarak saklanır. Başka bir cihazda görmek için Ayarlar'dan yedek indirip o cihazda yedekten yükleyin. Fotoğraflar saklanmaz.</p>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=s=>String(s??'').toLocaleUpperCase('tr-TR').replace(/\s+/g,' ').trim();
+
+/* ---------- giriş ve şifreleme ---------- */
+// Şifrenin kendisi burada yazmaz, yalnızca SHA-256 karması durur: "musteri-kayit|<kullanıcı adı küçük harf>|<şifre>"
+const VERIFIER='6b24cd5b9e1d7dde5a0a61471d29b316d9bd5425eb059a6ee0bbed8e3a8ff08b';
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s);};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const LS={get:k=>{try{return localStorage.getItem(k);}catch(_){return null;}},set:(k,v)=>{localStorage.setItem(k,v);},del:k=>{try{localStorage.removeItem(k);}catch(_){}}};
+let KEY=null,state={apiKey:'',model:'claude-sonnet-5-5',list:[]};
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function persist(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,enc.encode(JSON.stringify(state))));LS.set('mk-data',JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)}));}
+async function unlock(blob){const o=JSON.parse(blob);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},KEY,unb64(o.ct));return JSON.parse(dec.decode(pt));}
+const lmsg=t=>{$('#lmsg').textContent=t;};
+$('#login').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!window.crypto||!crypto.subtle){lmsg('Bu sayfa güvenli bağlantı (https) üzerinden açılmalı.');return;}
+  const u=$('#u').value.trim().toLocaleLowerCase('tr-TR'),p=$('#pw').value;
+  $('#go').disabled=true;lmsg('');
+  try{
+    const h=hex(await crypto.subtle.digest('SHA-256',enc.encode('musteri-kayit|'+u+'|'+p)));
+    if(h!==VERIFIER){lmsg('Kullanıcı adı ya da şifre yanlış.');return;}
+    let salt=LS.get('mk-salt');if(!salt){salt=b64(crypto.getRandomValues(new Uint8Array(16)));LS.set('mk-salt',salt);}
+    KEY=await derive(p,unb64(salt));
+    const blob=LS.get('mk-data');
+    if(blob){try{state={...state,...await unlock(blob)};}catch(_){KEY=null;lmsg('Bu cihazdaki kayıtlar bu şifreyle açılamadı. Şifre değiştiyse eski şifreyle girin.');$('#wipe').hidden=false;return;}}
+    $('#pw').value='';$('#gate').hidden=true;$('#app').hidden=false;start();
+  }catch(err){lmsg('Giriş yapılamadı: '+(err&&err.message||err));}
+  finally{$('#go').disabled=false;}
+});
+let wipeArm=false;
+$('#wipe').addEventListener('click',()=>{if(!wipeArm){wipeArm=true;$('#wipe').textContent='Emin misiniz? Bütün kayıtlar silinecek';return;}LS.del('mk-data');LS.del('mk-salt');location.reload();});
+$('#out').addEventListener('click',()=>location.reload());
+
+const GROUPS=[
+ ['Kimlik',[['soyad','Soyadı'],['ad','Adı'],['baba_adi','Baba adı'],['cinsiyet','Cinsiyet'],['dogum_tarihi','Doğum tarihi'],['dogum_yeri','Doğum yeri'],['uyruk','Uyruk'],['kisisel_no','Kişisel no / TC']]],
+ ['Belge',[['belge_turu','Belge türü'],['belge_no','Pasaport / belge no'],['belge_ulke_kodu','Ülke kodu'],['verilis_tarihi','Veriliş tarihi'],['gecerlilik_tarihi','Geçerlilik tarihi'],['veren_makam','Veren makam']]],
+ ['İletişim',[['telefon','Telefon'],['eposta','E-posta'],['ulke','Ülke'],['sehir','Şehir'],['adres','Adres']]],
+];
+const FIELDS=[...GROUPS.flatMap(g=>g[1]),['diger','Diğer bilgiler']];
+const KEYS=FIELDS.map(f=>f[0]);
+const LABEL=Object.fromEntries(FIELDS);
+const COLS=['soyad','ad','belge_no','uyruk','dogum_tarihi','telefon','sehir'];
+
+/* ---------- form ---------- */
+$('#form').innerHTML=GROUPS.map(([g,fs])=>`<fieldset><legend>${g}</legend><div class="grid">${fs.map(([k,l])=>`<label class="f"><span class="lb">${l}<span id="b-${k}"></span></span><input class="t" name="${k}" ${/tarih/.test(k)?'inputmode="numeric" placeholder="GG.AA.YYYY"':''}></label>`).join('')}</div></fieldset>`).join('')+`<fieldset><legend>Diğer bilgiler</legend><textarea class="t" name="diger"></textarea></fieldset>`;
+const inp=k=>$('#form').elements[k];
+$('#form').addEventListener('input',e=>{const t=e.target;if(!t.name)return;const s=t.selectionStart,u=t.value.toLocaleUpperCase('tr-TR');if(u!==t.value&&u.length===t.value.length){t.value=u;try{t.setSelectionRange(s,s);}catch(_){}}t.classList.toggle('filled',!!t.value);});
+function readForm(){const o={};for(const k of KEYS)o[k]=up(inp(k).value);return o;}
+function fillForm(o){for(const k of KEYS){inp(k).value=up(o[k]||'');inp(k).classList.toggle('filled',!!inp(k).value);}}
+function setWarns(ws){$('#warns').innerHTML=(ws||[]).map(w=>`<li>${esc(w)}</li>`).join('');}
+function badges(b){for(const k of KEYS){const el=document.getElementById('b-'+k);if(el)el.innerHTML=b[k]==='ok'?'<span class="ok" title="Pasaportun alt şeridindeki kontrol hanesi tuttu">MRZ ✓</span>':b[k]==='bad'?'<span class="bad">kontrol et</span>':'';}}
+let editId=null;
+function resetForm(){fillForm({});setWarns([]);badges({});editId=null;$('#editing').textContent='';$('#cancelEdit').hidden=true;$('#save').textContent='Listeye kaydet';$('#formTitle').textContent='Okunan bilgiler';}
+$('#clear').addEventListener('click',()=>{resetForm();say('');});
+$('#cancelEdit').addEventListener('click',()=>{resetForm();say('');});
+
+
+/* ---------- MRZ ---------- */
+const val=c=>c==='<'?0:/\d/.test(c)?+c:/[A-Z]/.test(c)?c.charCodeAt(0)-55:-99;
+const chk=s=>{let t=0;for(let i=0;i<s.length;i++){const v=val(s[i]);if(v<0)return -1;t+=v*[7,3,1][i%3];}return t%10;};
+const ymd=(s,exp)=>{if(!/^\d{6}$/.test(s))return '';const yy=+s.slice(0,2),cy=new Date().getFullYear()%100;const y=exp?2000+yy:(yy>cy?1900+yy:2000+yy);return `${s.slice(4,6)}.${s.slice(2,4)}.${y}`;};
+function mrz(lines){
+  const ls=(lines||[]).map(l=>String(l).toUpperCase().replace(/\s+/g,'')).filter(Boolean);
+  const l2=ls.find(l=>l.length===44&&/^[A-Z0-9<]{44}$/.test(l)&&!/^P</.test(l))||ls.find(l=>l.length===44&&ls.indexOf(l)>0);
+  if(!l2)return null;
+  const g=(a,b)=>l2.slice(a,b),c=i=>l2[i];
+  const r={};
+  if(/\d/.test(c(9)))r.belge_no={v:g(0,9).replace(/</g,''),ok:chk(g(0,9))===+c(9)};
+  if(/\d/.test(c(19)))r.dogum_tarihi={v:ymd(g(13,19),false),ok:chk(g(13,19))===+c(19)};
+  if(/\d/.test(c(27)))r.gecerlilik_tarihi={v:ymd(g(21,27),true),ok:chk(g(21,27))===+c(27)};
+  const pn=g(28,42).replace(/</g,'');
+  if(pn&&/\d/.test(c(42)))r.kisisel_no={v:pn,ok:chk(g(28,42))===+c(42)};
+  r.belge_ulke_kodu={v:g(10,13).replace(/</g,''),ok:null};
+  return r;
+}
+
+
+/* ---------- fotoğraflar ---------- */
+const photos=[];let ctl=null;
+function renderThumbs(){
+  $('#thumbs').innerHTML=photos.map((p,i)=>`<div class="th"><img src="${p.url}" alt="Fotoğraf ${i+1}"><button type="button" data-rmp="${i}" aria-label="Fotoğraf ${i+1} kaldır">×</button></div>`).join('');
+  $('#trayEmpty').hidden=photos.length>0;
+  $('#read').disabled=!photos.length||!!ctl;
+}
+function addPhotos(list){const fs=[...list].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif)$/i.test(f.name));for(const f of fs)photos.push({file:f,url:URL.createObjectURL(f)});renderThumbs();}
+$('#pick').addEventListener('change',e=>{addPhotos(e.target.files);e.target.value='';});
+$('#cam').addEventListener('change',e=>{addPhotos(e.target.files);e.target.value='';});
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rmp]');if(!b)return;const [p]=photos.splice(+b.dataset.rmp,1);URL.revokeObjectURL(p.url);renderThumbs();});
+const tray=$('#tray');
+['dragenter','dragover'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.add('over');}));
+['dragleave','drop'].forEach(t=>tray.addEventListener(t,e=>{e.preventDefault();tray.classList.remove('over');}));
+tray.addEventListener('drop',e=>{if(e.dataTransfer?.files)addPhotos(e.dataTransfer.files);});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+function status(t,err,busy){const s=$('#status');s.className='status'+(err?' err':'');s.innerHTML=(busy?'<span class="spin" aria-hidden="true"></span>':'')+esc(t);}
+
+// Her fotoğraf: tamamı + iki yakın parça, en uzun kenar 1568 px, JPEG
+async function images(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const W=bmp.width,H=bmp.height,out=[];
+  const cut=(sx,sy,sw,sh,d)=>{const k=Math.min(1,1568/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cv.getContext('2d').drawImage(bmp,sx,sy,sw,sh,0,0,cv.width,cv.height);out.push({data:cv.toDataURL('image/jpeg',.9).split(',')[1],d});};
+  cut(0,0,W,H,'whole photo');
+  if(Math.max(W,H)>1800){const tall=H>=W;for(const [a,z,n] of [[0,.56,tall?'top half':'left half'],[.44,1,tall?'bottom half':'right half']]){tall?cut(0,Math.round(H*a),W,Math.round(H*(z-a)),'zoomed crop, '+n):cut(Math.round(W*a),0,Math.round(W*(z-a)),H,'zoomed crop, '+n);}}
+  bmp.close&&bmp.close();
+  return out;
+}
+const PROMPT=desc=>`You are filling in a customer record for a jewellery shop in Türkiye from photos. All photos show the SAME customer: passports, ID cards, residence permits or handwritten notes the customer wrote (name, city, phone).
+Images in order:
+${desc}
+
+Extract every piece of information about the customer that you can actually read. Rules:
+- Copy names and document fields exactly as printed in Latin letters on the document. When a handwritten note and a document disagree, use the document and mention the difference in "uyarilar".
+- Write every value in UPPERCASE. Turkish words use Turkish capitals (İ, I, Ş, Ğ, Ü, Ö, Ç), e.g. a note saying "Taşkent" becomes "TAŞKENT"; document text stays as printed.
+- Dates as DD.MM.YYYY. "cinsiyet" is KADIN or ERKEK.
+- "belge_turu" e.g. PASAPORT, KİMLİK KARTI, İKAMET İZNİ. "belge_ulke_kodu" is the 3-letter issuing code (e.g. UZB). "kisisel_no" is a national/personal number (TC kimlik no, PINFL, etc.); on passports it is often only in the MRZ.
+- "baba_adi" is the father's name or patronymic if the document has it.
+- "ulke", "sehir", "adres" are the customer's home country, city and address (from a note or the document). Phone numbers keep the country code and grouping as written, e.g. +998 90 346 86 54.
+- If there is a machine-readable zone (MRZ, the lines with < characters), copy each line exactly, character by character, in "mrz". Use ? for a character you cannot read.
+- Ignore anything about the shop itself (receipts, shop address, staff).
+- Use "" for anything not visible. Never guess or invent.
+- "diger": other useful customer facts not covered above, in Turkish, uppercase.
+- "uyarilar": short Turkish notes for the shop about unreadable, doubtful or conflicting parts; [] if none.
+Reply with only this JSON:
+{"kisi":{"soyad":"","ad":"","baba_adi":"","cinsiyet":"","dogum_tarihi":"","dogum_yeri":"","uyruk":"","kisisel_no":"","belge_turu":"","belge_no":"","belge_ulke_kodu":"","verilis_tarihi":"","gecerlilik_tarihi":"","veren_makam":"","telefon":"","eposta":"","ulke":"","sehir":"","adres":"","diger":""},"mrz":[],"uyarilar":[]}`;
+
+
+$('#read').addEventListener('click',async()=>{
+  if(!photos.length)return;
+  if(!state.apiKey){status('Önce Ayarlar\'dan Claude API anahtarını girin.',true);openSettings();return;}
+  if(photos.length>6){status('Bir seferde en fazla 6 fotoğraf okunabilir.',true);return;}
+  ctl=new AbortController();renderThumbs();$('#stop').hidden=false;status('Fotoğraflar hazırlanıyor…',false,true);
+  try{
+    const imgs=[],desc=[];
+    for(let i=0;i<photos.length;i++){let parts;try{parts=await images(photos[i].file);}catch(_){throw {mine:`${i+1}. fotoğraf açılamadı. JPEG ya da PNG olarak deneyin.`};}for(const p of parts){imgs.push(p.data);desc.push(`Image ${imgs.length}: photo ${i+1}, ${p.d}`);}}
+    status('Claude fotoğrafları okuyor, bu 10-40 saniye sürebilir…',false,true);
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':state.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:state.model,max_tokens:2000,messages:[{role:'user',content:[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:PROMPT(desc.join('\n'))}]}]})});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw {http:r.status,detail:j?.error?.message||''};
+    const text=(j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
+    const a=text.indexOf('{'),z=text.lastIndexOf('}');
+    let res;try{res=JSON.parse(text.slice(a,z+1));}catch(_){throw {mine:'Yanıt beklenen biçimde gelmedi. Yeniden deneyin.'};}
+    applyResult(res);
+    status('Okuma bitti. Bilgileri kontrol edip listeye kaydedin.');
+    $('#formSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }catch(e){
+    if(e&&e.name==='AbortError')status('Okuma durduruldu.');
+    else if(e&&e.mine)status(e.mine,true);
+    else if(e&&e.http)status(e.http===401?'API anahtarı geçersiz. Ayarlar\'dan kontrol edin.':e.http===400&&/credit|balance/i.test(e.detail)?'API hesabında yeterli bakiye yok.':e.http===429?'Çok sık istek gönderildi, biraz bekleyip yeniden deneyin.':e.http>=500?'Claude şu an yoğun, biraz sonra yeniden deneyin.':'Okuma başarısız ('+e.http+'): '+e.detail,true);
+    else status('Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.',true);
+  }finally{ctl=null;$('#stop').hidden=true;renderThumbs();}
+});
+$('#stop').addEventListener('click',()=>ctl&&ctl.abort());
+
+function applyResult(res){
+  const k=(res&&typeof res==='object'&&res.kisi&&typeof res.kisi==='object')?res.kisi:{};
+  const o={};for(const key of KEYS)o[key]=typeof k[key]==='string'||typeof k[key]==='number'?String(k[key]):'';
+  const ws=Array.isArray(res?.uyarilar)?res.uyarilar.filter(x=>typeof x==='string'&&x.trim()).map(x=>up(x)):[];
+  const b={},m=mrz(Array.isArray(res?.mrz)?res.mrz:[]);
+  if(m){for(const [key,r] of Object.entries(m)){if(!r.v)continue;
+    if(r.ok===true){if(up(o[key])!==r.v&&o[key])ws.push(`${LABEL[key].toLocaleUpperCase('tr-TR')}: GÖRÜNEN YAZI "${up(o[key])}", ALT ŞERİT (MRZ) "${r.v}". KONTROL HANESİ TUTAN MRZ DEĞERİ YAZILDI.`);o[key]=r.v;b[key]='ok';}
+    else if(r.ok===false){b[key]='bad';ws.push(`${LABEL[key].toLocaleUpperCase('tr-TR')}: ALT ŞERİTTEKİ KONTROL HANESİ TUTMUYOR, BELGEDEN GÖZLE KONTROL EDİN.`);}
+    else if(!o[key])o[key]=r.v;}}
+  const g=o.gecerlilik_tarihi.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  if(g&&new Date(+g[3],+g[2]-1,+g[1])<new Date())ws.push('BELGENİN GEÇERLİLİK SÜRESİ DOLMUŞ.');
+  if(!editId)fillForm(o);else{for(const key of KEYS)if(o[key])inp(key).value=up(o[key]);}
+  setWarns(ws);badges(b);
+}
+
+
+/* ---------- liste ---------- */
+let rows=[],openId=null,armDel=null;
+const store={
+  put:async(id,rec)=>{const a=state.list.slice();if(id){const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={...rec,id};}else a.unshift({...rec,id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});state.list=a;await persist();rows=a;renderList();},
+  del:async id=>{state.list=state.list.filter(x=>x.id!==id);await persist();rows=state.list;renderList();}
+};
+function say(t,err){const m=$('#msg');m.textContent=t;m.className='msg'+(err?' err':'');}
+function renderList(){
+  const q=up($('#q').value);
+  const vis=rows.filter(r=>!q||KEYS.some(k=>(r[k]||'').includes(q)));
+  $('#count').textContent=rows.length?`${rows.length} kişi`:'';
+  if(!rows.length){$('#list').innerHTML='<div class="none">Henüz kayıt yok. İlk müşteriyi yukarıdan ekleyin.</div>';return;}
+  if(!vis.length){$('#list').innerHTML='<div class="none">Aramaya uyan kayıt yok.</div>';return;}
+  $('#list').innerHTML=`<div class="scroll"><table><thead><tr>${COLS.map(k=>`<th>${LABEL[k]}</th>`).join('')}<th>Kayıt</th></tr></thead><tbody>${vis.map(r=>{
+    const open=r.id===openId;
+    const main=`<tr class="r${open?' open':''}" data-id="${esc(r.id)}" tabindex="0" aria-expanded="${open}">${COLS.map(k=>`<td>${esc(r[k]||'—')}</td>`).join('')}<td>${esc(r.kayit||'')}</td></tr>`;
+    if(!open)return main;
+    return main+`<tr class="det"><td colspan="${COLS.length+1}"><dl>${FIELDS.filter(([k])=>r[k]).map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(r[k])}</dd></div>`).join('')}</dl><div class="row"><button type="button" class="btn" data-edit="${esc(r.id)}">Düzenle</button><button type="button" class="btn" data-copy="${esc(r.id)}">Bilgileri kopyala</button><button type="button" class="btn danger" data-del="${esc(r.id)}">${armDel===r.id?'Emin misiniz? Sil':'Sil'}</button></div></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+$('#q').addEventListener('input',renderList);
+$('#list').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]'),cp=e.target.closest('[data-copy]'),dl=e.target.closest('[data-del]');
+  if(ed){const r=rows.find(x=>x.id===ed.dataset.edit);if(!r)return;fillForm(r);setWarns([]);badges({});editId=r.id;$('#editing').textContent=`${r.ad||''} ${r.soyad||''} düzenleniyor`;$('#cancelEdit').hidden=false;$('#save').textContent='Değişiklikleri kaydet';$('#formTitle').textContent='Kaydı düzenle';$('#formSec').scrollIntoView({block:'start'});return;}
+  if(cp){const r=rows.find(x=>x.id===cp.dataset.copy);if(!r)return;const t=FIELDS.filter(([k])=>r[k]).map(([k,l])=>`${l}: ${r[k]}`).join('\n');try{await navigator.clipboard.writeText(t);say('Bilgiler kopyalandı.');}catch(_){say('Kopyalama bu görünümde engellendi.',true);}return;}
+  if(dl){const id=dl.dataset.del;if(armDel!==id){armDel=id;renderList();return;}armDel=null;try{await store.del(id);if(openId===id)openId=null;if(editId===id)resetForm();say('Kayıt silindi.');}catch(err){say('Silinemedi: '+errText(err),true);}return;}
+  const tr=e.target.closest('tr.r');if(tr){openId=openId===tr.dataset.id?null:tr.dataset.id;armDel=null;renderList();}
+});
+$('#list').addEventListener('keydown',e=>{const tr=e.target.closest('tr.r');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click();}});
+
+const errText=()=>'tarayıcı depolaması dolu ya da kapalı olabilir';
+const today=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;};
+
+$('#save').addEventListener('click',async()=>{
+  if(!store){say('Liste henüz hazır değil.',true);return;}
+  const o=readForm();
+  if(!o.ad&&!o.soyad&&!o.belge_no){say('Kaydetmek için en az ad, soyad ya da belge no girin.',true);return;}
+  let id=editId;
+  if(!id&&o.belge_no){const d=rows.find(r=>r.belge_no===o.belge_no);if(d){if($('#save').dataset.dup!==d.id){$('#save').dataset.dup=d.id;say(`Bu belge no listede var (${d.ad} ${d.soyad}). Mevcut kaydı güncellemek için yeniden “Listeye kaydet”e basın.`,true);return;}id=d.id;}}
+  delete $('#save').dataset.dup;
+  const prev=id?rows.find(r=>r.id===id):null;
+  const rec={...o,kayit:prev?.kayit||today(),created:prev?.created||Date.now(),updated:Date.now()};
+  $('#save').disabled=true;
+  try{await store.put(id,rec);say(id?'Kayıt güncellendi.':'Listeye kaydedildi.');resetForm();}
+  catch(err){say('Kaydedilemedi: '+errText(err),true);}
+  finally{$('#save').disabled=false;}
+});
+
+
+/* ---------- ayarlar ---------- */
+function openSettings(){$('#settings').hidden=false;$('#key').value=state.apiKey;$('#model').value=state.model;$('#settings').scrollIntoView({block:'start'});}
+$('#setBtn').addEventListener('click',()=>{if($('#settings').hidden)openSettings();else $('#settings').hidden=true;});
+const smsg=(t,err)=>{$('#smsg').textContent=t;$('#smsg').className='msg'+(err?' err':'');};
+$('#saveSet').addEventListener('click',async()=>{state.apiKey=$('#key').value.trim();state.model=$('#model').value;try{await persist();smsg('Ayarlar kaydedildi.');status('');}catch(_){smsg('Kaydedilemedi.',true);}});
+$('#backup').addEventListener('click',()=>{const data=LS.get('mk-data');if(!data){smsg('Henüz yedeklenecek veri yok.',true);return;}const blob=new Blob([JSON.stringify({salt:LS.get('mk-salt'),data})],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='musteri-yedek-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);smsg('Şifreli yedek indirildi.');});
+$('#restore').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o.salt||!o.data)throw 0;LS.set('mk-salt',o.salt);LS.set('mk-data',o.data);smsg('Yedek yüklendi, sayfa yeniden açılıyor. Aynı şifreyle giriş yapın.');setTimeout(()=>location.reload(),1200);}catch(_){smsg('Bu dosya geçerli bir yedek değil.',true);}});
+
+function start(){rows=state.list;renderList();resetForm();renderThumbs();if(!state.apiKey){status('Fotoğraf okumak için Ayarlar\'dan Claude API anahtarını bir kez girin.',true);}}
+$('#u').focus();
+}
+</script>
+</body>
+</html>
